@@ -75,6 +75,39 @@ using a variety of functions:
 
 .. include-functions:: accelforge.mapper.FFM.mappings.Mappings
 
+Constraining the Mapspace Across Einsums
+----------------------------------------
+
+Constraints such as :py:attr:`~accelforge.frontend.arch.Spatial.loop_bounds` are
+:ref:`set expressions <set-expressions>`, and set expressions are evaluated separately
+for each Einsum. A rank variable that an Einsum does not use evaluates to the empty set,
+``Nothing``. So in an Einsum without ``p``, the negation ``~p`` is ``~Nothing``, which
+constrains every rank variable of that Einsum. To apply a negation only in the Einsums
+that use its rank variable, write it as a conditional such as ``~p if p else Nothing``,
+or list the other rank variables explicitly.
+
+The following example maps two Einsums onto two processing elements. ``First`` uses
+rank variables ``p`` and ``q``, and ``Second`` uses only ``r``. Every rank variable in
+the expression given to ``two_pe_arch`` must have a loop bound of 1 at the ``X`` fanout.
+
+.. include-notebook:: notebooks/tutorials/mapper.ipynb
+   :name: conditional_constraints_spec
+   :language: python
+
+We map the workload with three versions of the constraint: ``~p`` alone,
+``~p if p else Nothing``, and the explicit ``q``.
+
+.. include-notebook:: notebooks/tutorials/mapper.ipynb
+   :name: conditional_constraints_map
+   :language: python
+
+All three mappings have energy :math:`96 \cdot 2 + 48 \cdot 3 + 6 \cdot 5 = 366`, because
+spreading work over processing elements does not change how many bits are read and
+written or how many computes run. ``First`` spreads ``p`` over the two processing
+elements and takes 2 cycles in all three cases. With ``~p`` alone, ``Second`` cannot
+spread ``r``, takes 2 cycles, and the total latency is 4. With the conditional or the
+explicit constraint, ``Second`` spreads ``r``, takes 1 cycle, and the total latency is 3.
+
 How the Mapper Works, Debugging, and Advanced Usage
 ===================================================
 
