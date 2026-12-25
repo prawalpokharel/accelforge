@@ -1,0 +1,10 @@
+# A single copy Einsum Dst[n] = Src[n].
+workload:
+  rank_sizes: {N: {{N | default(8)}}}
+  bits_per_value: {All: {{BITS_PER_VALUE | default(8)}}}
+  einsums:
+  - name: Copy
+    is_copy_operation: True
+    tensor_accesses:
+    - {name: Src, projection: [n]}
+    - {name: Dst, projection: [n], output: true}

@@ -1,0 +1,20 @@
+# A producer, a copy that persists its output, and a consumer of the copy.
+workload:
+  rank_sizes: {N: 8}
+  bits_per_value: {All: 8}
+  einsums:
+  - name: Produce
+    tensor_accesses:
+    - {name: X, projection: [n]}
+    - {name: Y, projection: [n]}
+    - {name: A, projection: [n], output: true}
+  - name: Persist
+    is_copy_operation: True
+    tensor_accesses:
+    - {name: A, projection: [n]}
+    - {name: B, projection: [n], output: true}
+  - name: Consume
+    tensor_accesses:
+    - {name: B, projection: [n]}
+    - {name: W, projection: [n]}
+    - {name: Z, projection: [n], output: true}

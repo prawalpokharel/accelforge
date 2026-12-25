@@ -1,0 +1,30 @@
+# Two memories with different per-bit read and write energies, so the direction of a
+# copy can be told apart from its total energy. Buffer moves 8 bits per cycle.
+arch:
+  nodes:
+  - !Memory
+    name: MainMemory
+    size: inf
+    leak_power: 0
+    area: 0
+    tensors: {keep: All}
+    actions:
+    - {name: read, energy: 3, throughput: inf, latency: 0}
+    - {name: write, energy: 5, throughput: inf, latency: 0}
+
+  - !Memory
+    name: Buffer
+    size: inf
+    leak_power: 0
+    area: 0
+    tensors: {keep: All}
+    actions:
+    - {name: read, energy: 1, throughput: 8, latency: 0}
+    - {name: write, energy: 4, throughput: 8, latency: 0}
+
+  - !Compute
+    name: MAC
+    leak_power: 0
+    area: 0
+    actions:
+    - {name: compute, energy: 7, throughput: 1, latency: 1}
