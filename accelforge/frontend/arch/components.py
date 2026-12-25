@@ -1062,6 +1062,14 @@ class Tensors(EvalableModel):
             self.may_keep = "All" if keep == "<Defaults to Nothing>" else "~All"
         if keep == "<Defaults to Nothing>":
             self.keep = "Nothing"
+        # A value assigned from Python after construction is not validated by
+        # pydantic, so nested plain lists would skip evaluation and the check below.
+        # Wrap them the same way construction does. Evaluated entries are kept.
+        if isinstance(self.tensor_order_options, (list, tuple)):
+            self.tensor_order_options = EvalableList(
+                EvalableList(order) if isinstance(order, (list, tuple)) else order
+                for order in self.tensor_order_options
+            )
         evaluated, symbol_table = super(self.__class__, self)._eval_expressions(
             *args, **kwargs
         )

@@ -1,0 +1,12 @@
+# Tensor names include a multi-character name (WA) and a name that is one of its
+# characters (A), so a tensor-order expression read character by character differs
+# from the evaluated set.
+workload:
+  rank_sizes: {M: 4, N: 2}
+  bits_per_value: {All: 8}
+  einsums:
+  - name: Scale
+    tensor_accesses:
+    - {name: I, projection: [m]}
+    - {name: WA, projection: [m, n]}
+    - {name: A, projection: [m, n], output: true}

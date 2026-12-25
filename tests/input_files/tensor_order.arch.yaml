@@ -1,0 +1,32 @@
+# Buffer's tensor_order_options come from the ORDER template value when it is given.
+arch:
+  nodes:
+  - !Memory
+    name: MainMemory
+    size: inf
+    leak_power: 0
+    area: 0
+    tensors: {keep: All}
+    actions:
+    - {name: read, energy: 3, throughput: inf, latency: 0}
+    - {name: write, energy: 5, throughput: inf, latency: 0}
+
+  - !Memory
+    name: Buffer
+    size: inf
+    leak_power: 0
+    area: 0
+    tensors:
+      keep: All
+{% if ORDER is defined %}      tensor_order_options: {{ORDER}}
+{% endif %}
+    actions:
+    - {name: read, energy: 1, throughput: inf, latency: 0}
+    - {name: write, energy: 2, throughput: inf, latency: 0}
+
+  - !Compute
+    name: MAC
+    leak_power: 0
+    area: 0
+    actions:
+    - {name: compute, energy: 4, throughput: 1, latency: 1}
